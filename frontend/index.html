@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fibonacci Calculator</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 3em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .auth-section,
+      .main-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        margin-bottom: 20px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        font-weight: bold;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        margin-left: 10px;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        padding: 8px 15px;
+        font-size: 14px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .task-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 5px solid #667eea;
+        transition: transform 0.2s;
+      }
+
+      .task-card:hover {
+        transform: translateX(5px);
+      }
+
+      .task-card.completed {
+        border-left-color: #28a745;
+      }
+
+      .task-card.failed {
+        border-left-color: #dc3545;
+      }
+
+      .task-card.in_progress {
+        border-left-color: #ffc107;
+      }
+
+      .task-card.cancelled {
+        border-left-color: #6c757d;
+      }
+
+      .task-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .task-title {
+        font-size: 1.3em;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .server-info {
+        display: inline-block;
+        background: #e7f3ff;
+        padding: 3px 10px;
+        border-radius: 5px;
+        font-size: 0.85em;
+        margin-left: 10px;
+        color: #0c5460;
+      }
+
+      .status-badge {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: bold;
+        color: white;
+      }
+
+      .status-in_progress {
+        background: #ffc107;
+        color: #333;
+      }
+
+      .status-completed {
+        background: #28a745;
+      }
+
+      .status-failed {
+        background: #dc3545;
+      }
+
+      .status-cancelled {
+        background: #6c757d;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 30px;
+        background: #e0e0e0;
+        border-radius: 15px;
+        overflow: hidden;
+        margin: 15px 0;
+        position: relative;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.5s ease-out;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .progress-fill::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        animation: shimmer 2s infinite;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+
+      .task-info {
+        color: #666;
+        font-size: 0.9em;
+        margin-top: 10px;
+      }
+
+      .result-box {
+        background: #e7f3ff;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        word-break: break-all;
+        font-family: "Courier New", monospace;
+        border-left: 4px solid #17a2b8;
+      }
+
+      .error-message {
+        background: #ffe7e7;
+        color: #dc3545;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+        border-left: 4px solid #dc3545;
+      }
+
+      .message {
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        animation: slideIn 0.3s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message.success {
+        background: #d4edda;
+        color: #155724;
+        border-left: 4px solid #28a745;
+      }
+
+      .message.error {
+        background: #f8d7da;
+        color: #721c24;
+        border-left: 4px solid #dc3545;
+      }
+
+      .create-task-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 2px solid #e0e0e0;
+      }
+
+      .user-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+      }
+
+      .user-info {
+        font-size: 1.2em;
+        color: #333;
+      }
+
+      .empty-state {
+        text-align: center;
+        color: #999;
+        padding: 60px 20px;
+      }
+
+      .empty-state-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🔢 Fibonacci Calculator</h1>
+        <p>
+          Обчислення чисел Фібоначчі з відображенням прогресу в реальному часі
+        </p>
+      </div>
+
+      <!-- Секція авторизації -->
+      <div id="authSection" class="auth-section">
+        <h2>🔐 Авторизація</h2>
+
+        <div id="authMessage"></div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="Введіть username"
+            autocomplete="username"
+          />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Введіть пароль (мінімум 6 символів)"
+            autocomplete="current-password"
+          />
+        </div>
+        <button onclick="login()">Увійти</button>
+        <button class="btn-secondary" onclick="register()">Реєстрація</button>
+      </div>
+
+      <!-- Основна секція (приховано до входу) -->
+      <div id="mainSection" class="main-section hidden">
+        <div class="user-header">
+          <div class="user-info">
+            <span style="font-size: 1.5em">👤</span>
+            <strong id="currentUser"></strong>
+          </div>
+          <button class="btn-secondary" onclick="logout()">Вийти</button>
+        </div>
+
+        <div class="create-task-box">
+          <h3>➕ Створити нову задачу</h3>
+          <div class="form-group">
+            <label>Число Фібоначчі</label>
+            <input
+              type="number"
+              id="fibNumber"
+              placeholder="Введіть число від 0 до 1,000,000"
+              min="0"
+              max="1000000"
+              onkeypress="if(event.key === 'Enter') createTask()"
+            />
+            <small style="color: #666; display: block; margin-top: 5px">
+              💡 Приклади: 50 (швидко), 1000 (середньо), 10000 (повільно)
+            </small>
+          </div>
+          <button onclick="createTask()" id="createBtn">Обчислити</button>
+        </div>
+
+        <h3 style="margin-bottom: 15px">📋 Мої задачі</h3>
+        <div id="tasksList"></div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * КОНФІГУРАЦІЯ
+       *
+       * ВСІ ЗАПИТИ ЙДУТЬ ЧЕРЕЗ LOAD BALANCER НА ПОРТ 3000!
+       */
+      const LOAD_BALANCER_URL = "http://localhost:3000/api";
+      const API_URL = LOAD_BALANCER_URL; // Використовуємо Load Balancer
+
+      /**
+       * ГЛОБАЛЬНІ ЗМІННІ
+       */
+      let token = localStorage.getItem("token");
+      let autoRefreshInterval = null;
+
+      /**
+       * ІНІЦІАЛІЗАЦІЯ
+       */
+      if (token) {
+        showMainSection();
+        loadTasks();
+        startAutoRefresh();
+      }
+
+      /**
+       * РЕЄСТРАЦІЯ
+       */
+      async function register() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+
+        if (!username || !password) {
+          showAuthMessage("⚠️ Заповніть всі поля!", "error");
+          return;
+        }
+
+        if (password.length < 6) {
+          showAuthMessage("⚠️ Пароль має містити мінімум 6 символів", "error");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/auth/register/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            showAuthMessage(
+              "✅ Реєстрація успішна! Тепер увійдіть.",
+              "success"
+            );
+            document.getElementById("password").value = "";
+          } else {
+            const errorMsg = data.username
+              ? data.username[0]
+              : data.password
+              ? data.password[0]
+              : JSON.stringify(data);
+            showAuthMessage("❌ Помилка: " + errorMsg, "error");
+          }
+        } catch (error) {
+          showAuthMessage("❌ Помилка з'єднання: " + error.message, "error");
+        }
+      }
+
+      /**
+       * ВХІД
+       */
+      async function login() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+
+        if (!username || !password) {
+          showAuthMessage("⚠️ Заповніть всі поля!", "error");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/token/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            token = data.access;
+            localStorage.setItem("token", token);
+            localStorage.setItem("username", username);
+
+            showMainSection();
+            loadTasks();
+            startAutoRefresh();
+          } else {
+            showAuthMessage("❌ Невірний username або пароль", "error");
+          }
+        } catch (error) {
+          showAuthMessage("❌ Помилка з'єднання: " + error.message, "error");
+        }
+      }
+
+      /**
+       * ВИХІД
+       */
+      function logout() {
+        if (!confirm("❓ Ви впевнені що хочете вийти?")) return;
+
+        token = null;
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
+        stopAutoRefresh();
+
+        document.getElementById("authSection").classList.remove("hidden");
+        document.getElementById("mainSection").classList.add("hidden");
+        document.getElementById("authMessage").innerHTML = "";
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+      }
+
+      /**
+       * ПОКАЗАТИ ГОЛОВНУ СЕКЦІЮ
+       */
+      function showMainSection() {
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("mainSection").classList.remove("hidden");
+        document.getElementById("currentUser").textContent =
+          localStorage.getItem("username");
+      }
+
+      /**
+       * ПОКАЗАТИ ПОВІДОМЛЕННЯ
+       */
+      function showAuthMessage(text, type) {
+        const msgDiv = document.getElementById("authMessage");
+        msgDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+
+        // Автоматично приховати через 5 секунд
+        setTimeout(() => {
+          msgDiv.innerHTML = "";
+        }, 5000);
+      }
+
+      /**
+       * СТВОРЕННЯ ЗАДАЧІ
+       */
+      async function createTask() {
+        const input = document.getElementById("fibNumber");
+        const number = parseInt(input.value);
+        const btn = document.getElementById("createBtn");
+
+        if (!number && number !== 0) {
+          alert("⚠️ Введіть число!");
+          input.focus();
+          return;
+        }
+
+        if (number < 0 || number > 1000000) {
+          alert("⚠️ Число має бути від 0 до 100,000");
+          input.focus();
+          return;
+        }
+
+        // Блокуємо кнопку
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span> Створення...';
+
+        try {
+          const response = await fetch(`${API_URL}/tasks/`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ number }),
+          });
+
+          if (response.ok) {
+            input.value = "";
+            loadTasks();
+
+            // Показуємо успішне повідомлення
+            const tempMsg = document.createElement("div");
+            tempMsg.className = "message success";
+            tempMsg.textContent = `✅ Задачу Fibonacci(${number}) створено і запущено!`;
+            document.querySelector(".create-task-box").appendChild(tempMsg);
+
+            setTimeout(() => tempMsg.remove(), 3000);
+          } else if (response.status === 401) {
+            logout();
+            alert("⚠️ Сесія закінчилась. Увійдіть знову.");
+          } else {
+            const data = await response.json();
+            alert("❌ Помилка: " + JSON.stringify(data));
+          }
+        } catch (error) {
+          alert("❌ Помилка: " + error.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Обчислити";
+        }
+      }
+
+      /**
+       * ЗАВАНТАЖЕННЯ ЗАДАЧ
+       */
+      async function loadTasks() {
+        try {
+          const response = await fetch(`${API_URL}/tasks/`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            const tasks = await response.json();
+            displayTasks(tasks);
+          } else if (response.status === 401) {
+            logout();
+          }
+        } catch (error) {
+          console.error("❌ Помилка завантаження задач:", error);
+        }
+      }
+
+      /**
+       * ВІДОБРАЖЕННЯ ЗАДАЧ
+       */
+      function displayTasks(tasks) {
+        const container = document.getElementById("tasksList");
+
+        if (tasks.length === 0) {
+          container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>Задач немає</h3>
+                        <p style="margin-top: 10px;">Створіть свою першу задачу обчислення числа Фібоначчі!</p>
+                    </div>
+                `;
+          return;
+        }
+
+        container.innerHTML = tasks
+          .map((task) => {
+            const statusText =
+              {
+                in_progress: "▶️ Виконується",
+                completed: "✅ Завершено",
+                failed: "❌ Помилка",
+                cancelled: "🚫 Скасовано",
+              }[task.status] || task.status;
+
+            return `
+                <div class="task-card ${task.status}">
+                    <div class="task-header">
+                        <div>
+                            <span class="task-title">Task #${
+                              task.id
+                            } - Fibonacci(${task.number})</span>
+                            ${
+                              task.server_url
+                                ? `<span class="server-info">🖥️ ${task.server_url}</span>`
+                                : ""
+                            }
+                        </div>
+                        <div>
+                            <span class="status-badge status-${
+                              task.status
+                            }">${statusText}</span>
+                            ${
+                              task.status === "in_progress"
+                                ? `<button class="btn-danger" onclick="cancelTask(${task.id})">Скасувати</button>`
+                                : ""
+                            }
+                        </div>
+                    </div>
+
+                    ${
+                      task.status === "in_progress"
+                        ? `
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${task.progress}%">
+                                ${task.progress}%
+                            </div>
+                        </div>
+                    `
+                        : ""
+                    }
+
+                    ${
+                      task.result
+                        ? `
+                        <div class="result-box">
+                            <strong>✅ Результат:</strong><br>
+                            <div style="margin-top: 8px; font-size: 1.1em;">${task.result}</div>
+                        </div>
+                    `
+                        : ""
+                    }
+
+                    ${
+                      task.error_message
+                        ? `
+                        <div class="error-message">
+                            <strong>❌ Помилка:</strong><br>
+                            ${task.error_message}
+                        </div>
+                    `
+                        : ""
+                    }
+
+                    <div class="task-info">
+                        🕐 Створено: ${new Date(task.created_at).toLocaleString(
+                          "uk-UA"
+                        )}<br>
+                        ${
+                          task.completed_at
+                            ? `✅ Завершено: ${new Date(
+                                task.completed_at
+                              ).toLocaleString("uk-UA")}`
+                            : task.started_at
+                            ? `▶️ Розпочато: ${new Date(
+                                task.started_at
+                              ).toLocaleString("uk-UA")}`
+                            : ""
+                        }
+                    </div>
+                </div>
+            `;
+          })
+          .join("");
+      }
+
+      /**
+       * СКАСУВАННЯ ЗАДАЧІ
+       */
+      async function cancelTask(id) {
+        if (!confirm("❓ Скасувати задачу?")) return;
+
+        try {
+          const response = await fetch(`${API_URL}/tasks/${id}/cancel/`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+          });
+
+          if (response.ok) {
+            loadTasks();
+          } else {
+            const data = await response.json();
+            alert("❌ Помилка: " + (data.error || JSON.stringify(data)));
+          }
+        } catch (error) {
+          alert("❌ Помилка: " + error.message);
+        }
+      }
+
+      /**
+       * АВТООНОВЛЕННЯ (кожні 2 секунди)
+       */
+      function startAutoRefresh() {
+        autoRefreshInterval = setInterval(loadTasks, 2000);
+      }
+
+      function stopAutoRefresh() {
+        if (autoRefreshInterval) {
+          clearInterval(autoRefreshInterval);
+        }
+      }
+
+      /**
+       * ОБРОБКА ENTER В ПОЛЯХ АВТОРИЗАЦІЇ
+       */
+      document
+        .getElementById("username")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") document.getElementById("password").focus();
+        });
+
+      document
+        .getElementById("password")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") login();
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+###
+POST http://localhost:8000/api/auth/register/
+Content-Type: application/json
+
+{
+    "username": "sofa",
+    "password": "123456"
+}
+
+###
+POST http://localhost:8000/api/token/
+Content-Type: application/json
+
+{
+    "username": "sofa",
+    "password": "123456"
+}
+
+###
+GET http://localhost:8000/api/tasks/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYzNjY2MTQwLCJpYXQiOjE3NjM2NjI1NDAsImp0aSI6ImVmODNiNjNmMmY0ODQ3ZDg5MDI0ZGVkMDhjNjU2MmJhIiwidXNlcl9pZCI6IjIifQ.WwRuxBuA98H-w9bOevZqfVuu4qroBdoMY7s9WrzkJz4
+
+###
+POST http://localhost:8002/api/tasks/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYzNjY2MTQwLCJpYXQiOjE3NjM2NjI1NDAsImp0aSI6ImVmODNiNjNmMmY0ODQ3ZDg5MDI0ZGVkMDhjNjU2MmJhIiwidXNlcl9pZCI6IjIifQ.WwRuxBuA98H-w9bOevZqfVuu4qroBdoMY7s9WrzkJz4
+Content-Type: application/json
+
+{
+    "number": 1234
+}
+
+###
+GET http://localhost:8000/api/tasks/12
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYzNjY2MTQwLCJpYXQiOjE3NjM2NjI1NDAsImp0aSI6ImVmODNiNjNmMmY0ODQ3ZDg5MDI0ZGVkMDhjNjU2MmJhIiwidXNlcl9pZCI6IjIifQ.WwRuxBuA98H-w9bOevZqfVuu4qroBdoMY7s9WrzkJz4
+
+###
+GET http://localhost:8000/api/tasks/9/progress/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYzNjY2MTQwLCJpYXQiOjE3NjM2NjI1NDAsImp0aSI6ImVmODNiNjNmMmY0ODQ3ZDg5MDI0ZGVkMDhjNjU2MmJhIiwidXNlcl9pZCI6IjIifQ.WwRuxBuA98H-w9bOevZqfVuu4qroBdoMY7s9WrzkJz4
+
+###
+PUT http://localhost:8000/api/tasks/10/cancel/
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYzNjY2MTQwLCJpYXQiOjE3NjM2NjI1NDAsImp0aSI6ImVmODNiNjNmMmY0ODQ3ZDg5MDI0ZGVkMDhjNjU2MmJhIiwidXNlcl9pZCI6IjIifQ.WwRuxBuA98H-w9bOevZqfVuu4qroBdoMY7s9WrzkJz4
